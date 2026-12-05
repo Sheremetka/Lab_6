@@ -1,0 +1,150 @@
+# Команди curl, згенеровані Swagger UI (http://localhost:8080/docs)
+# Формат: # МЕТОД шлях -> очікуваний код, опис
+
+# POST /api/links -> 201, код генерує сервер (6DR16qO)
+curl -X 'POST' \
+  'http://localhost:8080/api/links' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "url": "https://expressjs.com/en/guide/routing.html"
+}'
+
+# POST /api/links -> 200, та сама адреса без alias: повернуто наявне посилання
+curl -X 'POST' \
+  'http://localhost:8080/api/links' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "url": "https://expressjs.com/en/guide/routing.html"
+}'
+
+# POST /api/links -> 201, власний alias
+curl -X 'POST' \
+  'http://localhost:8080/api/links' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "url": "https://www.lnu.edu.ua/",
+  "alias": "lnu"
+}'
+
+# POST /api/links -> 409, alias уже зайнятий
+curl -X 'POST' \
+  'http://localhost:8080/api/links' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "url": "https://www.lnu.edu.ua/",
+  "alias": "lnu"
+}'
+
+# POST /api/links -> 400, передано не адресу
+curl -X 'POST' \
+  'http://localhost:8080/api/links' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{"url": "hello"}'
+
+# POST /api/links -> 400, alias зарезервований
+curl -X 'POST' \
+  'http://localhost:8080/api/links' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{"url": "https://example.com/", "alias": "docs"}'
+
+# POST /api/links -> 400, поле clicks формує лише сервер
+curl -X 'POST' \
+  'http://localhost:8080/api/links' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{"url": "https://example.com/", "clicks": 1000}'
+
+# POST /api/links -> 400, синтаксична помилка в JSON
+curl -X 'POST' \
+  'http://localhost:8080/api/links' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{"url":'
+
+# POST /api/links -> 415, тіло без Content-Type: application/json
+# (Swagger UI завжди надсилає application/json, тому команду написано вручну)
+curl -i -X POST http://localhost:8080/api/links -d '{"url":"https://example.com/"}'
+
+# GET /api/links -> 200
+curl -X 'GET' \
+  'http://localhost:8080/api/links' \
+  -H 'accept: */*'
+
+# GET /lnu -> 302
+# (Swagger UI сам іде за перенаправленням і показує "Failed to fetch" через CORS,
+# тому код 302 і заголовок Location перевірено командою curl -i)
+curl -X 'GET' \
+  'http://localhost:8080/lnu' \
+  -H 'accept: */*'
+curl -i http://localhost:8080/lnu
+
+# GET /nope123 -> 404
+curl -X 'GET' \
+  'http://localhost:8080/nope123' \
+  -H 'accept: */*'
+
+# GET /api/links/lnu -> 200, clicks = 3
+curl -X 'GET' \
+  'http://localhost:8080/api/links/lnu' \
+  -H 'accept: */*'
+
+# GET /api/links/nope123 -> 404
+curl -X 'GET' \
+  'http://localhost:8080/api/links/nope123' \
+  -H 'accept: */*'
+
+# PATCH /api/links/lnu -> 200, змінено лише url
+curl -X 'PATCH' \
+  'http://localhost:8080/api/links/lnu' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{"url": "https://lnu.edu.ua/en/"}'
+
+# PATCH /api/links/lnu -> 400, код змінювати не можна
+curl -X 'PATCH' \
+  'http://localhost:8080/api/links/lnu' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{"url": "https://lnu.edu.ua/en/", "code": "new"}'
+
+# PATCH /api/links/nope123 -> 404
+curl -X 'PATCH' \
+  'http://localhost:8080/api/links/nope123' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{"url": "https://lnu.edu.ua/en/"}'
+
+# PATCH /api/links/lnu -> 415, Content-Type: text/plain
+# (команду написано вручну, як і для POST)
+curl -i -X PATCH http://localhost:8080/api/links/lnu -H 'Content-Type: text/plain' -d 'https://lnu.edu.ua/'
+
+# DELETE /api/links/6DR16qO -> 204
+curl -X 'DELETE' \
+  'http://localhost:8080/api/links/6DR16qO' \
+  -H 'accept: */*'
+
+# DELETE /api/links/6DR16qO -> 404, повторне видалення
+curl -X 'DELETE' \
+  'http://localhost:8080/api/links/6DR16qO' \
+  -H 'accept: */*'
+
+# GET /api/health -> 200, база працює
+curl -X 'GET' \
+  'http://localhost:8080/api/health' \
+  -H 'accept: */*'
+
+# GET /api/health -> 503, після docker compose stop db
+curl -X 'GET' \
+  'http://localhost:8080/api/health' \
+  -H 'accept: */*'
+
+# GET /api/links -> 500 (відповідь default), база вимкнена
+curl -X 'GET' \
+  'http://localhost:8080/api/links' \
+  -H 'accept: */*'
