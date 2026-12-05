@@ -7,6 +7,7 @@ const YAML = require('yaml');
 const swaggerUi = require('swagger-ui-express');
 
 const healthRouter = require('./routes/health');
+const linksRouter = require('./routes/links');
 const { logger, notFound, errorHandler } = require('./middleware');
 
 const spec = YAML.parse(
@@ -20,6 +21,7 @@ app.use(logger);
 app.use(express.json({ limit: '10kb' }));
 
 app.use('/docs', swaggerUi.serve, swaggerUi.setup(spec));
+app.use('/api/links', linksRouter);
 app.use('/api/health', healthRouter);
 
 app.use(notFound);
